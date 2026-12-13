@@ -100,14 +100,16 @@ def tarball(url: str, target_dir: StrPath | None = None) -> Iterator[StrPath]:
     """
     if target_dir is None:
         target_dir = os.path.basename(url).replace('.tar.gz', '').replace('.tgz', '')
-    os.mkdir(target_dir)
+    cleanup_dir = os.fspath(target_dir)
+    os.mkdir(cleanup_dir)
     try:
         req = urllib.request.urlopen(url)
         with tarfile.open(fileobj=req, mode='r|*') as tf:
             tf.extractall(path=target_dir, filter=_default_filter)
+        cleanup_dir = os.path.realpath(cleanup_dir)
         yield target_dir
     finally:
-        shutil.rmtree(target_dir)
+        shutil.rmtree(cleanup_dir)
 
 
 def _compose_tarfile_filters(*filters):  # type: ignore[no-untyped-def]
