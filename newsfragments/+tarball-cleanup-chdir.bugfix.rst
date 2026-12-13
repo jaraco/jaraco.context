@@ -1,0 +1,1 @@
+Resolve ``tarball`` target directory to an absolute path before cleanup so changing the working directory inside the context removes the extracted directory instead of failing or deleting an unrelated directory in the new working directory.
